@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ur"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:transparent;font-family:system-ui,"Noto Nastaliq Urdu",Arial;color:#fff}
+body.pv{background:radial-gradient(circle at 50% 30%,#2a4a63,#0d1822)}
+#wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+#bubble{position:absolute;top:6px;left:8px;right:8px;background:#0d1a26e8;border:1px solid #e5c27a88;border-radius:16px;padding:8px 12px;font-size:15px;line-height:1.7;text-align:center;display:none;max-height:34%;overflow:auto;direction:rtl}
+#bubble small{display:block;color:#9fb2c0;font-size:12px}
+#btns{position:absolute;top:44%;left:0;right:0;display:none;justify-content:center;gap:12px;z-index:5}
+#btns button,#x{border:0;border-radius:22px;padding:10px 22px;font-size:16px;font-weight:700}
+#yes{background:#2e9b5f;color:#fff}#no{background:#b4443a;color:#fff}
+#x{position:absolute;top:8px;right:8px;background:#000a;color:#fff;border-radius:50%;width:36px;height:36px;padding:0;z-index:6;display:none}
+#mic{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-size:13px;background:#000a;border-radius:14px;padding:4px 12px;display:none}
+svg{height:100%;max-height:100%;width:auto;max-width:100%}
+</style></head><body>
+<div id="wrap">
+<div id="bubble"></div><div id="btns"><button id="yes">हाँ</button><button id="no">नहीं</button></div><button id="x">✕</button><div id="mic">🎤 सुन रहा हूँ…</div>
+<svg id="av" viewBox="0 0 400 640" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1c9a3"/><stop offset="1" stop-color="#dba47a"/></linearGradient>
+<linearGradient id="kur" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e9e6dc"/><stop offset=".5" stop-color="#fbfaf5"/><stop offset="1" stop-color="#e3e0d4"/></linearGradient>
+<linearGradient id="hair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b211b"/><stop offset="1" stop-color="#120d0a"/></linearGradient>
+<radialGradient id="iris" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#7a4f2a"/><stop offset="1" stop-color="#2b1a0e"/></radialGradient>
+<clipPath id="mclip"><path id="mpath2"/></clipPath>
+<filter id="soft"><feGaussianBlur stdDeviation="3"/></filter>
+</defs>
+<ellipse cx="200" cy="628" rx="130" ry="9" fill="#0006"/>
+<g id="root">
+ <g id="body">
+  <path d="M84,640 L92,372 Q104,336 172,326 L228,326 Q296,336 308,372 L316,640Z" fill="url(#kur)"/>
+  <path d="M172,326 L200,372 L228,326" fill="#fff" stroke="#cfcabc" stroke-width="2"/>
+  <path d="M200,372 L200,560" stroke="#d3cfc1" stroke-width="2"/>
+  <circle cx="200" cy="396" r="3.6" fill="#b9b3a2"/><circle cx="200" cy="440" r="3.6" fill="#b9b3a2"/><circle cx="200" cy="484" r="3.6" fill="#b9b3a2"/>
+  <path d="M104,420 Q130,470 118,560" stroke="#d9d5c8" stroke-width="3" fill="none" opacity=".7"/>
+  <path d="M296,420 Q270,470 282,560" stroke="#d9d5c8" stroke-width="3" fill="none" opacity=".7"/>
+ </g>
+ <g id="armL"><g id="uaL" transform="translate(104,366) rotate(8)">
+   <rect x="-19" y="-8" width="38" height="122" rx="19" fill="url(#kur)" stroke="#d3cfc1" stroke-width="1.5"/>
+   <g id="faL" transform="translate(0,108) rotate(-4)">
+     <rect x="-16" y="-6" width="32" height="104" rx="15" fill="url(#kur)" stroke="#d3cfc1" stroke-width="1.5"/>
+     <rect x="-12" y="86" width="24" height="12" rx="5" fill="#ece8dc"/>
+     <g id="hL"><ellipse cx="0" cy="116" rx="15" ry="20" fill="url(#skin)"/><ellipse cx="14" cy="106" rx="5" ry="11" fill="#e2ad84" transform="rotate(-18 14 106)"/>
+     <path d="M-8,128 L-8,134 M0,130 L0,137 M8,128 L8,134" stroke="#c88f66" stroke-width="2" stroke-linecap="round"/></g>
+   </g></g></g>
+ <g id="armR"><g id="uaR" transform="translate(296,366) rotate(-8)">
+   <rect x="-19" y="-8" width="38" height="122" rx="19" fill="url(#kur)" stroke="#d3cfc1" stroke-width="1.5"/>
+   <g id="faR" transform="translate(0,108) rotate(4)">
+     <rect x="-16" y="-6" width="32" height="104" rx="15" fill="url(#kur)" stroke="#d3cfc1" stroke-width="1.5"/>
+     <rect x="-12" y="86" width="24" height="12" rx="5" fill="#ece8dc"/>
+     <g id="hR"><ellipse cx="0" cy="116" rx="15" ry="20" fill="url(#skin)"/><ellipse cx="-14" cy="106" rx="5" ry="11" fill="#e2ad84" transform="rotate(18 -14 106)"/>
+     <path d="M-8,128 L-8,134 M0,130 L0,137 M8,128 L8,134" stroke="#c88f66" stroke-width="2" stroke-linecap="round"/></g>
+   </g></g></g>
+ <rect x="174" y="268" width="52" height="64" rx="18" fill="#d19a72"/>
+ <path d="M174,318 Q200,340 226,318 L226,330 L174,330Z" fill="#c08a62" opacity=".5"/>
+ <g id="head" transform="translate(0,0)">
+  <ellipse cx="121" cy="188" rx="12" ry="21" fill="#e4b088"/><ellipse cx="279" cy="188" rx="12" ry="21" fill="#e4b088"/>
+  <ellipse cx="121" cy="190" rx="5" ry="11" fill="#c98e66"/><ellipse cx="279" cy="190" rx="5" ry="11" fill="#c98e66"/>
+  <path d="M122,172 C122,104 160,82 200,82 C240,82 278,104 278,172 C278,236 250,290 200,296 C150,290 122,236 122,172Z" fill="url(#skin)"/>
+  <path d="M132,222 C138,268 168,292 200,294 C232,292 262,268 268,222 C254,254 232,266 200,266 C168,266 146,254 132,222Z" fill="#2a1d16" opacity=".2"/>
+  <path d="M158,258 Q200,282 242,258" stroke="#2a1d16" stroke-width="7" fill="none" opacity=".12" stroke-linecap="round"/>
+  <path d="M116,176 C100,96 146,52 208,56 C262,58 300,96 284,176 C280,142 268,122 244,112 C232,122 200,124 178,118 C152,120 136,134 130,150 C122,158 118,166 116,176Z" fill="url(#hair)"/>
+  <path d="M150,76 C168,40 226,36 262,70 C238,60 200,58 150,76Z" fill="#3a2d25"/>
+  <path d="M168,102 C190,92 214,92 236,102" stroke="#4a3a30" stroke-width="3" fill="none" opacity=".6" stroke-linecap="round"/>
+  <g id="browL"><path d="M142,156 Q166,141 192,152" stroke="#1d1612" stroke-width="7" stroke-linecap="round" fill="none"/></g>
+  <g id="browR"><path d="M208,152 Q234,141 258,156" stroke="#1d1612" stroke-width="7" stroke-linecap="round" fill="none"/></g>
+  <g id="eyeL"><ellipse cx="167" cy="182" rx="17" ry="11" fill="#fff"/><g id="irL"><circle cx="167" cy="182" r="8.6" fill="url(#iris)"/><circle cx="167" cy="182" r="3.8" fill="#0a0604"/><circle cx="170.5" cy="178.5" r="2.6" fill="#fff"/></g>
+   <path id="lidL" d="M148,181 Q167,160 186,181 L186,160 L148,160Z" fill="#e8b78f"/><path d="M149,181 Q167,168 185,181" stroke="#1d1612" stroke-width="2.6" fill="none"/></g>
+  <g id="eyeR"><ellipse cx="233" cy="182" rx="17" ry="11" fill="#fff"/><g id="irR"><circle cx="233" cy="182" r="8.6" fill="url(#iris)"/><circle cx="233" cy="182" r="3.8" fill="#0a0604"/><circle cx="236.5" cy="178.5" r="2.6" fill="#fff"/></g>
+   <path id="lidR" d="M214,181 Q233,160 252,181 L252,160 L214,160Z" fill="#e8b78f"/><path d="M215,181 Q233,168 251,181" stroke="#1d1612" stroke-width="2.6" fill="none"/></g>
+  <path d="M200,176 C198,200 194,214 188,224 Q200,236 214,224" stroke="#c58f68" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+  <ellipse cx="146" cy="228" rx="16" ry="9" fill="#e48a78" opacity=".22"/><ellipse cx="254" cy="228" rx="16" ry="9" fill="#e48a78" opacity=".22"/>
+  <path id="mpath" fill="#5a1d1d" stroke="#b0605a" stroke-width="2.4" stroke-linejoin="round"/>
+  <g clip-path="url(#mclip)"><rect id="teeth" x="170" y="0" width="60" height="9" rx="3" fill="#f7f4ee"/></g>
+  <path id="lip" fill="none" stroke="#b0605a" stroke-width="3" stroke-linecap="round"/>
+ </g>
+</g>
+</svg></div>
+<script>
+const $=s=>document.querySelector(s),R=Math.random;
+const A={t:0,talk:0,lvl:0,emo:'neutral',blink:0,nextBlink:2,speak:false,ga:0,gt:0,gest:0,look:[0,0],lookT:0,smile:.25,brow:0,open:0,target:{}};
+const rest={uaL:8,faL:-4,uaR:-8,faR:4};
+const cur={uaL:8,faL:-4,uaR:-8,faR:4,head:0,hy:0};
+const G=[ // gestures: arm angles
+ {uaR:-30,faR:112},{uaL:30,faL:-112},{uaR:-34,faR:96,uaL:34,faL:-96},{uaR:-58,faR:70},{uaL:58,faL:-70,uaR:-22,faR:80}];
+const EMO={neutral:{s:.22,b:0,o:0},happy:{s:.95,b:-3,o:0},sad:{s:-.6,b:4,o:0},surprise:{s:.1,b:-9,o:5},think:{s:0,b:3,o:0}};
+function setEmotion(e){A.emo=EMO[e]?e:'neutral'}
+function mouth(o,s){const cx=200,cy=262,w=30+o*.2,cor=cy-s*9;
+ const up=`M${cx-w},${cor} Q${cx-w*.45},${cy-6-o*.12} ${cx},${cy-5-o*.1} Q${cx+w*.45},${cy-6-o*.12} ${cx+w},${cor}`;
+ const lo=`Q${cx},${cy+o+7+Math.max(0,s)*3} ${cx-w},${cor}Z`;
+ const d=up+' '+lo;$('#mpath').setAttribute('d',d);$('#mpath2').setAttribute('d',d);
+ $('#teeth').setAttribute('y',cy-6-o*.1);$('#teeth').setAttribute('x',cx-w+4);$('#teeth').setAttribute('width',(w-4)*2);$('#teeth').setAttribute('height',Math.min(11,o*.6));
+ $('#mpath').style.opacity=o<1.5?0:1;$('#lip').setAttribute('d',o<1.5?`M${cx-w},${cor} Q${cx},${cy+5+Math.max(0,s)*6} ${cx+w},${cor}`:'');}
+function frame(ms){const dt=Math.min(.05,(ms-(A.last||ms))/1000);A.last=ms;A.t+=dt;const t=A.t;
+ // blink
+ A.nextBlink-=dt;if(A.nextBlink<0){A.blink=1;A.nextBlink=1.8+R()*3.5}
+ let bl=0;if(A.blink>0){A.blink-=dt*7;bl=Math.sin(Math.max(0,A.blink)*Math.PI)}
+ const lid=Math.max(0,Math.min(1,bl*1.05));
+ for(const k of['L','R']){const x=k==='L'?167:233;$('#lid'+k).setAttribute('transform',`translate(${x},160) scale(1,${(.0+lid*1.9+(A.emo==='sad'?.18:0)+(A.emo==='think'?.1:0)).toFixed(3)}) translate(${-x},-160)`)}
+ // gaze
+ A.lookT-=dt;if(A.lookT<0){A.lookT=1.2+R()*2.5;A.look=[(R()-.5)*7,(R()-.5)*3.5]}
+ for(const k of['L','R'])$('#ir'+k).setAttribute('transform',`translate(${A.look[0].toFixed(2)},${A.look[1].toFixed(2)})`);
+ // talk level
+ let lv=0;if(A.speak){if(A.ext!=null)lv=A.ext;else{const n=Math.abs(Math.sin(t*13.3))*.6+Math.abs(Math.sin(t*7.1+1))*.4;lv=.18+n*.82*(.6+.4*Math.sin(t*2.3))}}
+ A.lvl+=(lv-A.lvl)*Math.min(1,dt*18);
+ const E=EMO[A.emo];A.smile+=(E.s-A.smile)*Math.min(1,dt*6);A.brow+=(E.b-A.brow)*Math.min(1,dt*6);A.open+=(E.o-A.open)*Math.min(1,dt*6);
+ const o=A.open+A.lvl*22;mouth(o,A.smile-(A.lvl*.25));
+ const bw=A.brow+(A.speak?Math.sin(t*3.1)*1.6*A.lvl:0);
+ $('#browL').setAttribute('transform',`translate(0,${bw})`);$('#browR').setAttribute('transform',`translate(0,${bw})`);
+ // gestures
+ A.gt-=dt;if(A.speak&&A.gt<0){A.gt=1.1+R()*1.3;A.gest=1+((R()*G.length)|0)}
+ if(!A.speak&&A.gt<0){A.gest=0}
+ const g=A.gest?G[A.gest-1]:{};
+ const tg={uaL:g.uaL!==undefined?g.uaL:rest.uaL,faL:g.faL!==undefined?g.faL:rest.faL,uaR:g.uaR!==undefined?g.uaR:rest.uaR,faR:g.faR!==undefined?g.faR:rest.faR};
+ const wob=A.gest?Math.sin(t*6)*(6+A.lvl*10):Math.sin(t*1.2)*1.2;
+ const kk=Math.min(1,dt*7);
+ for(const key in tg)cur[key]+=(tg[key]-cur[key])*kk;
+ $('#uaL').setAttribute('transform',`translate(104,366) rotate(${(cur.uaL+Math.sin(t*1.1)*1).toFixed(2)})`);
+ $('#faL').setAttribute('transform',`translate(0,108) rotate(${(cur.faL+(g.faL?-wob:0)).toFixed(2)})`);
+ $('#uaR').setAttribute('transform',`translate(296,366) rotate(${(cur.uaR-Math.sin(t*1.1)*1).toFixed(2)})`);
+ $('#faR').setAttribute('transform',`translate(0,108) rotate(${(cur.faR+(g.faR?wob:0)).toFixed(2)})`);
+ // head & body
+ const br=Math.sin(t*1.6)*2.2,hy=A.speak?Math.sin(t*5.2)*2.2*(.4+A.lvl):Math.sin(t*1.3)*1.2;
+ const hr=(A.speak?Math.sin(t*2.1)*2.2:Math.sin(t*.7)*.8)+(A.emo==='sad'?-4:0)+(A.emo==='think'?4:0);
+ $('#head').setAttribute('transform',`translate(0,${(hy+br*.6).toFixed(2)}) rotate(${hr.toFixed(2)} 200 290)`);
+ $('#body').setAttribute('transform',`translate(0,${(br*.35).toFixed(2)})`);
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+window.Avatar={speaking(on){A.speak=!!on;if(!on){A.ext=null;A.gest=0}},level(x){A.ext=x},emotion:setEmotion};
+</script>
+<script src="buddy.js"></script>
+</body></html>
