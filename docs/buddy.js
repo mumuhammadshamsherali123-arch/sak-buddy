@@ -27,20 +27,20 @@ function yesNo(t){const s=t.toLowerCase();if(/(^|\s)(haan|han|ha|yes|ok|okay|kar
 async function handle(t){busy=true;bubble(t,'आपने कहा');const s=t.toLowerCase();
  if(pend){const yn=yesNo(s);const p=pend;if(yn===null){await say('हाँ या नहीं बोलिए।','think');listen();return}pend=null;btns(false);
   if(yn){const r=B&&B.act?B.act(p.k,p.a||'',p.b||''):'यह यहाँ नहीं चलेगा';if(r==='ok'){await say('हो गया।','happy')}else await say(r,'sad')}else await say('ठीक है, रद्द कर दिया।');
-  listen();return}
+  hide();return}
  const pc=window.phoneCmd?phoneCmd(t):null;
  if(pc){if(['call','sms','wa'].includes(pc.k)){pend=pc;btns(true);await say(pc.d+' — करूँ?','think');listen();return}
   const r=B&&B.act?B.act(pc.k,pc.a||'',pc.b||''):'यह यहाँ नहीं चलेगा';
-  if(r==='ok'){bubble('✔ '+pc.d);Avatar.emotion('happy');setTimeout(hide,900)}else{await say(r,'sad');listen()}
+  if(r==='ok'){bubble('✔ '+pc.d);Avatar.emotion('happy');setTimeout(hide,500)}else{await say(r,'sad');hide()}
   return}
  if(/^(बंद|band|bas|bye|alvida|अलविदा|بس|بند|خدا حافظ|शुक्रिया|धन्यवाद|shukriya|شکریہ)|बस करो|बस रहने दो/.test(s)){await say('अल्लाह हाफ़िज़!','happy');hide();return}
  Avatar.emotion('think');bubble('सोच रहा हूँ…',t);
  let r;try{const x=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'सिर्फ़ उतना ही जवाब दो जितना पूछा गया, एक-दो छोटे वाक्य, कोई अतिरिक्त बात नहीं। सवाल: '+t,history:hist.slice(-4)}),signal:AbortSignal.timeout(75000)});const j=await x.json();r=j.reply||'जवाब नहीं मिला'}catch(e){r='नेट या सर्वर में दिक्कत है, थोड़ी देर बाद फिर कोशिश कीजिए।'}
- hist.push({r:'u',t});hist.push({r:'a',t:r});await say(r);listen()}
-$('#yes').onclick=()=>{if(pend){const p=pend;pend=null;btns(false);const r=B&&B.act?B.act(p.k,p.a||'',p.b||''):'यह यहाँ नहीं चलेगा';say(r==='ok'?'हो गया।':r,r==='ok'?'happy':'sad').then(listen)}};
-$('#no').onclick=()=>{pend=null;btns(false);say('ठीक है, रद्द कर दिया।').then(listen)};
+ hist.push({r:'u',t});hist.push({r:'a',t:r});await say(r);hide()}
+$('#yes').onclick=()=>{if(pend){const p=pend;pend=null;btns(false);const r=B&&B.act?B.act(p.k,p.a||'',p.b||''):'यह यहाँ नहीं चलेगा';say(r==='ok'?'हो गया।':r,r==='ok'?'happy':'sad').then(hide)}};
+$('#no').onclick=()=>{pend=null;btns(false);say('ठीक है, रद्द कर दिया।').then(hide)};
 $('#x').onclick=()=>hide();
-window.onWake=async()=>{alive=true;fails=0;pend=null;$('#x').style.display='block';bubble('जी, बोलिए…');Avatar.emotion('happy');listen()};
+window.onWake=async()=>{alive=true;fails=0;pend=null;$('#x').style.display='block';await say('जी बोलिए, मैं क्या कर सकता हूँ?','happy');listen()};
 if(!B)document.body.classList.add('pv');
 // ---- phone commands (safe: always confirmed, call/SMS/WhatsApp only prepared)
 const APPALIAS={'यूट्यूब':'youtube','یوٹیوب':'youtube','व्हाट्सएप':'whatsapp','वाट्सएप':'whatsapp','व्हाट्सऐप':'whatsapp','واٹس ایپ':'whatsapp','कैमरा':'camera','کیمرہ':'camera','गैलरी':'gallery','گیلری':'gallery','फोन':'phone','क्रोम':'chrome','सेटिंग':'settings','कैलकुलेटर':'calculator','घड़ी':'clock','फेसबुक':'facebook','इंस्टाग्राम':'instagram','टेलीग्राम':'telegram','मैप्स':'maps'};
