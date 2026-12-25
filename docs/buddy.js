@@ -28,9 +28,9 @@ async function handle(t){busy=true;bubble(t,'आपने कहा');const s=t.
  if(pend){const yn=yesNo(s);const p=pend;if(yn===null){await say('हाँ या नहीं बोलिए।','think');listen();return}pend=null;btns(false);
   if(yn){const r=B&&B.act?B.act(p.k,p.a||'',p.b||''):'यह यहाँ नहीं चलेगा';if(r==='ok'){await say('हो गया।','happy')}else await say(r,'sad')}else await say('ठीक है, रद्द कर दिया।');
   listen();return}
- if(/^(बंद|band|bas|bye|alvida|अलविदा|بس|بند|خدا حافظ|शुक्रिया|धन्यवाद|shukriya|شکریہ)|बस करो|बस रहने दो/.test(s)){await say('अल्लाह हाफ़िज़!','happy');hide();return}
  const pc=window.phoneCmd?phoneCmd(t):null;
  if(pc){pend=pc;btns(true);await say(pc.d+' — करूँ?','think');listen();return}
+ if(/^(बंद|band|bas|bye|alvida|अलविदा|بس|بند|خدا حافظ|शुक्रिया|धन्यवाद|shukriya|شکریہ)|बस करो|बस रहने दो/.test(s)){await say('अल्लाह हाफ़िज़!','happy');hide();return}
  Avatar.emotion('think');bubble('सोच रहा हूँ…',t);
  let r;try{const x=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:t,history:hist.slice(-6)}),signal:AbortSignal.timeout(75000)});const j=await x.json();r=j.reply||'जवाब नहीं मिला'}catch(e){r='नेट या सर्वर में दिक्कत है, थोड़ी देर बाद फिर कोशिश कीजिए।'}
  hist.push({r:'u',t});hist.push({r:'a',t:r});await say(r);listen()}
@@ -56,6 +56,7 @@ window.phoneCmd=function(t){const s=t.toLowerCase().replace(/[।?!.]+$/,'').tri
  if(has(['bluetooth','ब्लूटूथ','بلوٹوتھ'])&&has(['setting','सेटिंग','khol','खोल','کھول']))return{k:'settings',a:'bt',d:'Bluetooth सेटिंग खोलना'};
  if(has(['camera','कैमरा','کیمرہ'])&&has(['khol','खोल','open','کھول']))return{k:'camera',d:'कैमरा खोलना'};
  if(has(['google','search','dhundo','ढूंढो','खोजो','تلاش کرو','सर्च'])&&!has(['kholo','खोलो'])){const q=strip(['google','search','dhundo','ढूंढो','खोजो','پر','par','सर्च','karo','करो','تلاش','کرو']);if(q&&s.length>6)return{k:'web',a:q,d:'Google पर खोजना: '+q}}
+ if(has(['band karo','band kar','बंद करो','बंद कर','بند کرو','بند کر','close','kill'])){let q=strip(['band karo','band kar do','band kar','बंद करो','बंद कर दो','बंद कर','بند کرو','بند کر دو','close','kill','app','ऐप','ایپ','इसे','इस','यह','ye','ko','को','please','do','दो']);if(q)q=APPALIAS[q]||q;if(q||has(['app','ऐप','ایپ','इसे','यह','ye ']))return{k:'close',a:q,d:(q?q+' ':'ऐप ')+'बंद करना'}}
  const ov=['open','kholo','khol do','khol','खोलो','खोल दो','खोल','کھولو','کھول دو','کھول','chalu karo','चालू करो'];
  if(has(ov)){let q=strip(ov.concat(['app','ऐप','ایپ','को','ko','please','pls']));if(q){q=APPALIAS[q]||q;return{k:'open',a:q,d:'ऐप खोलना: '+q}}}
  return null};
