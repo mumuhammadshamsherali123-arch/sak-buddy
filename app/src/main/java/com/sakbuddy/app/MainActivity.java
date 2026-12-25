@@ -57,7 +57,7 @@ public class MainActivity extends Activity {
         col.addView(st);
         col.addView(btn("1) अनुमतियाँ दो (माइक, सूचना, दूसरे ऐप पर दिखना)", new View.OnClickListener() { public void onClick(View v) { perms(); } }));
         col.addView(btn("2) बैटरी की पाबंदी हटाओ (ज़रूरी, वरना बंद हो जाएगा)", new View.OnClickListener() { public void onClick(View v) { battery(); } }));
-        col.addView(btn("3) चालू करो — 'बडी' बोलने पर आएगा", new View.OnClickListener() { public void onClick(View v) { startSvc(null); } }));
+        col.addView(btn("3) चालू करो — 'अदनान' बोलने पर आएगा", new View.OnClickListener() { public void onClick(View v) { startSvc(null); } }));
         col.addView(btn("अभी बुलाकर देखो (टेस्ट)", new View.OnClickListener() { public void onClick(View v) { startSvc("SHOW"); } }));
         col.addView(btn("बंद करो", new View.OnClickListener() { public void onClick(View v) { stopService(new Intent(MainActivity.this, BuddyService.class)); refresh(); } }));
         root.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1f));
@@ -103,6 +103,6 @@ public class MainActivity extends Activity {
         if (action != null) i.setAction(action);
         if (Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i);
         refresh();
-        if (action == null) Toast.makeText(this, "चालू! अब 'बडी' बोलिए। ऐप बंद कर सकते हैं।", Toast.LENGTH_LONG).show();
+        if (action == null) Toast.makeText(this, "चालू! अब 'अदनान' बोलिए। ऐप बंद कर सकते हैं।", Toast.LENGTH_LONG).show();
     }
 }
