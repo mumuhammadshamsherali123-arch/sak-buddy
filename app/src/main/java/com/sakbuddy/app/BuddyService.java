@@ -40,6 +40,7 @@ import org.json.JSONObject;
 public class BuddyService extends Service {
     static volatile boolean running = false;
     private static volatile String lastPkg = null;
+    private static volatile boolean assistOnly = false;
     private static final int WAKE = 1, CMD = 2, NONE = 0;
     private static final String[] WAKE_WORDS = {"adnan", "अदनान", "अदनां", "अदनन", "عدنان", "anwar", "अनवर", "अनवार", "انور", "buddy", "बडी", "बड्डी", "बैडी", "बुड्डी", "सैक", "sak", "بڈی", "بیڈی"};
 
@@ -90,8 +91,8 @@ public class BuddyService extends Service {
             else startForeground(1, notif());
         } catch (Exception e) { stopSelf(); return START_NOT_STICKY; }
         running = true;
-        if ("SHOW".equals(a)) { if (!overlayOn) wake(); }
-        else if (!overlayOn) startWake();
+        if ("SHOW".equals(a)) { assistOnly = intent != null && intent.getBooleanExtra("assist", false); if (!overlayOn) wake(); }
+        else { assistOnly = false; if (!overlayOn) startWake(); }
         return START_STICKY;
     }
 
@@ -167,7 +168,7 @@ public class BuddyService extends Service {
     }
 
     private void startWake() { if (running && !overlayOn) startRec("hi-IN", true); }
-    private void restartWake(long ms) { h.postDelayed(new Runnable() { public void run() { if (running && !overlayOn && mode != CMD) startWake(); } }, ms); }
+    private void restartWake(long ms) { h.postDelayed(new Runnable() { public void run() { if (running && !overlayOn && mode != CMD && !assistOnly) startWake(); } }, ms); }
 
     // ---------- overlay with the avatar
     private void wake() {
@@ -246,7 +247,7 @@ public class BuddyService extends Service {
             h.post(new Runnable() { public void run() { speak(text); } });
         }
         @JavascriptInterface public void hide() {
-            h.post(new Runnable() { public void run() { destroyRec(); removeOverlay(); restartWake(600); } });
+            h.post(new Runnable() { public void run() { destroyRec(); removeOverlay(); if (assistOnly) stopSelf(); else restartWake(600); } });
         }
         @JavascriptInterface public String act(final String type, final String a, final String b) {
             try {
