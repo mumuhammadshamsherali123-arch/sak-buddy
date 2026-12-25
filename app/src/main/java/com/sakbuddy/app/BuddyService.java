@@ -39,6 +39,7 @@ import org.json.JSONObject;
 
 public class BuddyService extends Service {
     static volatile boolean running = false;
+    private static volatile String lastPkg = null;
     private static final int WAKE = 1, CMD = 2, NONE = 0;
     private static final String[] WAKE_WORDS = {"adnan", "अदनान", "अदनां", "अदनन", "عدنان", "anwar", "अनवर", "अनवार", "انور", "buddy", "बडी", "बड्डी", "बैडी", "बुड्डी", "सैक", "sak", "بڈی", "بیڈی"};
 
@@ -250,12 +251,30 @@ public class BuddyService extends Service {
         @JavascriptInterface public String act(final String type, final String a, final String b) {
             try {
                 Intent i = null;
+                if (type.equals("close")) {
+                    String pk = null; String w = a.toLowerCase().trim();
+                    if (w.length() == 0) pk = lastPkg;
+                    else {
+                        Intent q = new Intent(Intent.ACTION_MAIN); q.addCategory(Intent.CATEGORY_LAUNCHER);
+                        ResolveInfo best = null;
+                        for (ResolveInfo r : getPackageManager().queryIntentActivities(q, 0)) { String lb = String.valueOf(r.loadLabel(getPackageManager())).toLowerCase(); if (lb.equals(w)) { best = r; break; } if (best == null && lb.contains(w)) best = r; }
+                        if (best != null) pk = best.activityInfo.packageName;
+                    }
+                    if (pk == null) return "कौन सा ऐप बंद करूँ, नाम बताइए";
+                    if (pk.equals(getPackageName())) return "यह मेरा अपना ऐप है";
+                    final String kp = pk;
+                    Intent hm = new Intent(Intent.ACTION_MAIN); hm.addCategory(Intent.CATEGORY_HOME); hm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(hm);
+                    h.postDelayed(new Runnable() { public void run() { try { ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).killBackgroundProcesses(kp); } catch (Exception e) { } } }, 900);
+                    return "ok";
+                }
                 if (type.equals("open")) {
                     Intent q = new Intent(Intent.ACTION_MAIN); q.addCategory(Intent.CATEGORY_LAUNCHER);
                     List<ResolveInfo> L = getPackageManager().queryIntentActivities(q, 0);
                     String w = a.toLowerCase().trim(); ResolveInfo best = null;
                     for (ResolveInfo r : L) { String lb = String.valueOf(r.loadLabel(getPackageManager())).toLowerCase(); if (lb.equals(w)) { best = r; break; } if (best == null && lb.contains(w)) best = r; }
                     if (best == null) return "ऐप नहीं मिला: " + a;
+                    lastPkg = best.activityInfo.packageName;
                     i = getPackageManager().getLaunchIntentForPackage(best.activityInfo.packageName);
                     if (i == null) return "ऐप नहीं खुल सका";
                 } else if (type.equals("call")) { i = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + a));
