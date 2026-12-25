@@ -40,7 +40,7 @@ import org.json.JSONObject;
 public class BuddyService extends Service {
     static volatile boolean running = false;
     private static final int WAKE = 1, CMD = 2, NONE = 0;
-    private static final String[] WAKE_WORDS = {"buddy", "बडी", "बड्डी", "बैडी", "बुड्डी", "सैक", "sak", "بڈی", "بیڈی"};
+    private static final String[] WAKE_WORDS = {"adnan", "अदनान", "अदनां", "अदनन", "عدنان", "anwar", "अनवर", "अनवार", "انور", "buddy", "बडी", "बड्डी", "बैडी", "बुड्डी", "सैक", "sak", "بڈی", "بیڈی"};
 
     private final Handler h = new Handler(Looper.getMainLooper());
     private SpeechRecognizer sr;
@@ -68,13 +68,13 @@ public class BuddyService extends Service {
 
     private Notification notif() {
         if (Build.VERSION.SDK_INT >= 26) {
-            NotificationChannel c = new NotificationChannel("buddy", "SAK Buddy", NotificationManager.IMPORTANCE_LOW);
+            NotificationChannel c = new NotificationChannel("buddy", "Adnan Anwar", NotificationManager.IMPORTANCE_LOW);
             ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(c);
         }
         Intent stop = new Intent(this, BuddyService.class).setAction("STOP");
         PendingIntent pi = PendingIntent.getService(this, 1, stop, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, "buddy") : new Notification.Builder(this);
-        b.setContentTitle("SAK Buddy सुन रहा है").setContentText("'बडी' बोलिए — मैं स्क्रीन पर आ जाऊँगा")
+        b.setContentTitle("अदनान अनवर सुन रहा है").setContentText("'अदनान' बोलिए — मैं स्क्रीन पर आ जाऊँगा")
          .setSmallIcon(android.R.drawable.ic_btn_speak_now).setOngoing(true)
          .addAction(new Notification.Action.Builder(android.R.drawable.ic_menu_close_clear_cancel, "बंद करो", pi).build());
         return b.build();
