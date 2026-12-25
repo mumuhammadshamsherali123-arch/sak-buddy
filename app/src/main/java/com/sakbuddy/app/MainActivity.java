@@ -58,6 +58,7 @@ public class MainActivity extends Activity {
         col.addView(btn("1) अनुमतियाँ दो (माइक, सूचना, दूसरे ऐप पर दिखना)", new View.OnClickListener() { public void onClick(View v) { perms(); } }));
         col.addView(btn("2) बैटरी की पाबंदी हटाओ (ज़रूरी, वरना बंद हो जाएगा)", new View.OnClickListener() { public void onClick(View v) { battery(); } }));
         col.addView(btn("3) चालू करो — 'अदनान' बोलने पर आएगा", new View.OnClickListener() { public void onClick(View v) { startSvc(null); } }));
+        col.addView(btn("★ बिना बैटरी खर्च: मुझे डिफ़ॉल्ट असिस्टेंट बनाओ (पावर बटन दबाकर बुलाओ)", new View.OnClickListener() { public void onClick(View v) { try { startActivity(new Intent(android.provider.Settings.ACTION_VOICE_INPUT_SETTINGS)); } catch (Exception e) { startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS)); } } }));
         col.addView(btn("अभी बुलाकर देखो (टेस्ट)", new View.OnClickListener() { public void onClick(View v) { startSvc("SHOW"); } }));
         col.addView(btn("बंद करो", new View.OnClickListener() { public void onClick(View v) { stopService(new Intent(MainActivity.this, BuddyService.class)); refresh(); } }));
         root.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1f));
