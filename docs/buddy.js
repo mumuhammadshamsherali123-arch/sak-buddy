@@ -19,8 +19,9 @@ function say(text,emo){return new Promise(async res=>{bubble(text);Avatar.emotio
  ttsRes=fin;
  try{const lg=/[\u0600-\u06FF]/.test(text)?'ur':'hi';const r=await net(API.replace('/agent','/tts'),{text:text.slice(0,500),lang:lg},true,7000);
   if(r.ok){const bl=r.blob||b64blob(r.d,r.ct);const au=new Audio(URL.createObjectURL(bl));curAudio=au;
-   let an=null,buf=null;try{const AC=window.AudioContext||window.webkitAudioContext;const c=new AC();const src=c.createMediaElementSource(au);an=c.createAnalyser();an.fftSize=256;src.connect(an);an.connect(c.destination);buf=new Uint8Array(an.frequencyBinCount)}catch(e){}
-   au.onplay=()=>{Avatar.speaking(true);(function tick(){if(done)return;if(an){an.getByteFrequencyData(buf);let s=0;for(let i=2;i<40;i++)s+=buf[i];Avatar.level(Math.min(1,s/(38*140)))}if(!au.ended&&!done)requestAnimationFrame(tick)})()};
+   au.onplay=()=>{Avatar.level(null);Avatar.speaking(true)};
+   au.onloadedmetadata=()=>{if(isFinite(au.duration))setTimeout(fin,Math.min(60000,au.duration*1000+2500))};
+   setTimeout(fin,45000);
    au.onended=fin;au.onerror=()=>{if(!done)nativeSay(text,fin)};
    await au.play();return}}catch(e){}
  nativeSay(text,fin)})}
