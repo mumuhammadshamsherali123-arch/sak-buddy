@@ -10,7 +10,21 @@ import android.content.pm.ResolveInfo;
 import android.content.pm.ServiceInfo;
 import android.graphics.PixelFormat;
 import android.hardware.camera2.CameraManager;
+import android.content.pm.PackageManager;
+import android.media.AudioFormat;
 import android.media.AudioManager;
+import android.media.AudioRecord;
+import android.media.MediaRecorder;
+import android.util.Base64;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.security.MessageDigest;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -41,6 +55,11 @@ public class BuddyService extends Service {
     static volatile boolean running = false;
     private static volatile String lastPkg = null;
     private static volatile boolean assistOnly = false;
+    private static volatile boolean warmed = false;
+    private volatile boolean vadOn = false;
+    private static final String TTS_URL = "https://adn-academy-api.onrender.com/api/tts";
+    private static final String[] SUB_WORDS = {"adnan", "adnaan", "अदनान", "दनान", "अदनां", "عدنان", "دنان"};
+    private static final String[] WARM = {"जी बोलिए, मैं क्या कर सकता हूँ?", "हो गया।", "ठीक है, रद्द कर दिया।", "हाँ या नहीं बोलिए।"};
     private static final int WAKE = 1, CMD = 2, NONE = 0;
     private static final String[] WAKE_WORDS = {"adnan", "अदनान", "अदनां", "अदनन", "عدنان", "anwar", "अनवर", "अनवार", "انور", "buddy", "बडी", "बड्डी", "बैडी", "बुड्डी", "सैक", "sak", "بڈی", "بیڈی"};
 
@@ -91,6 +110,7 @@ public class BuddyService extends Service {
             else startForeground(1, notif());
         } catch (Exception e) { stopSelf(); return START_NOT_STICKY; }
         running = true;
+        prewarm();
         if ("SHOW".equals(a)) { assistOnly = intent != null && intent.getBooleanExtra("assist", false); if (!overlayOn) wake(); }
         else { assistOnly = false; if (!overlayOn) startWake(); }
         return START_STICKY;
@@ -107,7 +127,9 @@ public class BuddyService extends Service {
     private boolean isWake(ArrayList<String> list) {
         if (list == null) return false;
         for (String s : list) {
-            String[] toks = s.toLowerCase(Locale.ROOT).split("[\\s,.!?]+");
+            String low = s.toLowerCase(Locale.ROOT);
+            for (String w : SUB_WORDS) if (low.contains(w)) return true;
+            String[] toks = low.split("[\\s,.!?]+");
             for (String t : toks) for (String w : WAKE_WORDS) if (t.equals(w)) return true;
         }
         return false;
@@ -167,14 +189,110 @@ public class BuddyService extends Service {
         }
     }
 
-    private void startWake() { if (running && !overlayOn) startRec("hi-IN", true); }
+    private void startWake() {
+        if (!running || overlayOn) return;
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED && startVad()) return;
+        startRec("hi-IN", true);
+    }
+
+    // idle listening: one steady AudioRecord (no beeps, no on/off blinking). Recognizer starts only when someone speaks.
+    private boolean startVad() {
+        if (vadOn) return true;
+        try {
+            final int rate = 16000;
+            int min = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
+            if (min <= 0) return false;
+            final AudioRecord rec = new AudioRecord(MediaRecorder.AudioSource.MIC, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, Math.max(min, 4096) * 2);
+            if (rec.getState() != AudioRecord.STATE_INITIALIZED) { rec.release(); return false; }
+            rec.startRecording();
+            vadOn = true;
+            mode = NONE;
+            new Thread(new Runnable() { public void run() {
+                short[] buf = new short[320];
+                double floor = 300; int hot = 0;
+                while (vadOn) {
+                    int n = rec.read(buf, 0, buf.length);
+                    if (n < 0) break;
+                    if (n == 0) continue;
+                    double s = 0;
+                    for (int k = 0; k < n; k++) s += buf[k] * (double) buf[k];
+                    double rms = Math.sqrt(s / n);
+                    if (rms < floor * 2.2) { floor = floor * 0.98 + rms * 0.02; if (floor < 120) floor = 120; hot = 0; }
+                    else if (rms > Math.max(1000, floor * 3)) { if (++hot >= 3) break; }
+                    else hot = 0;
+                }
+                try { rec.stop(); } catch (Exception e) { }
+                rec.release();
+                final boolean trig = vadOn;
+                vadOn = false;
+                if (trig) h.post(new Runnable() { public void run() { if (running && !overlayOn && mode != CMD) startRec("hi-IN", true); } });
+            } }).start();
+            return true;
+        } catch (Exception e) { vadOn = false; return false; }
+    }
     private void restartWake(long ms) { h.postDelayed(new Runnable() { public void run() { if (running && !overlayOn && mode != CMD && !assistOnly) startWake(); } }, ms); }
+
+    private boolean protectedPkg(String pn) {
+        return pn == null || pn.equals(getPackageName()) || pn.startsWith("com.google.android.gms") || pn.startsWith("com.google.android.googlequicksearchbox")
+            || pn.startsWith("com.google.android.tts") || pn.startsWith("com.android.") || pn.startsWith("android") || pn.contains("inputmethod")
+            || pn.contains("launcher") || pn.contains("systemui") || pn.contains("assistant") || pn.contains("webview") || pn.contains("vending");
+    }
+
+    private File ttsCache(String json) {
+        try {
+            JSONObject o = new JSONObject(json);
+            MessageDigest md = MessageDigest.getInstance("SHA-1");
+            byte[] d = md.digest((o.optString("lang") + "|" + o.optString("text")).getBytes("UTF-8"));
+            StringBuilder sb = new StringBuilder();
+            for (byte x : d) sb.append(String.format("%02x", x));
+            File dir = new File(getCacheDir(), "tts"); dir.mkdirs();
+            return new File(dir, sb.toString());
+        } catch (Exception e) { return null; }
+    }
+
+    private String[] httpPost(String url, String json, boolean bin) {
+        try {
+            File cf = bin ? ttsCache(json) : null;
+            if (cf != null && cf.exists()) {
+                FileInputStream fi = new FileInputStream(cf); ByteArrayOutputStream bo = new ByteArrayOutputStream(); byte[] b = new byte[8192]; int n;
+                while ((n = fi.read(b)) > 0) bo.write(b, 0, n);
+                fi.close();
+                String all = bo.toString("UTF-8"); int nl = all.indexOf('\n');
+                if (nl > 0) return new String[]{all.substring(nl + 1), all.substring(0, nl)};
+            }
+            HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+            c.setConnectTimeout(20000); c.setReadTimeout(bin ? 30000 : 80000);
+            c.setRequestMethod("POST"); c.setDoOutput(true);
+            c.setRequestProperty("Content-Type", "application/json");
+            OutputStream os = c.getOutputStream(); os.write(json.getBytes("UTF-8")); os.close();
+            int code = c.getResponseCode();
+            if (code >= 400) return new String[]{null, ""};
+            InputStream in = c.getInputStream(); ByteArrayOutputStream bo = new ByteArrayOutputStream(); byte[] b = new byte[8192]; int n;
+            while ((n = in.read(b)) > 0) bo.write(b, 0, n);
+            String ct = c.getContentType(); if (ct == null) ct = bin ? "audio/mpeg" : "application/json";
+            ct = ct.replace("\n", " ");
+            String out = bin ? Base64.encodeToString(bo.toByteArray(), Base64.NO_WRAP) : bo.toString("UTF-8");
+            if (bin && cf != null && out.length() > 200) { FileOutputStream fo = new FileOutputStream(cf); fo.write((ct + "\n" + out).getBytes("UTF-8")); fo.close(); }
+            return new String[]{out, ct};
+        } catch (Exception e) { return new String[]{null, ""}; }
+    }
+
+    private void prewarm() {
+        if (warmed) return;
+        warmed = true;
+        new Thread(new Runnable() { public void run() {
+            for (String t : WARM) {
+                try { httpPost(TTS_URL, new JSONObject().put("text", t).put("lang", "hi").toString(), true); } catch (Exception e) { }
+            }
+        } }).start();
+    }
 
     // ---------- overlay with the avatar
     private void wake() {
         if (overlayOn) return;
         if (!Settings.canDrawOverlays(this)) { restartWake(1000); return; }
         overlayOn = true;
+        vadOn = false;
         unmute();
         h.post(new Runnable() { public void run() { showOverlay(); } });
     }
@@ -249,6 +367,12 @@ public class BuddyService extends Service {
         @JavascriptInterface public void hide() {
             h.post(new Runnable() { public void run() { destroyRec(); removeOverlay(); if (assistOnly) stopSelf(); else restartWake(600); } });
         }
+        @JavascriptInterface public void net(final String id, final String url, final String json, final boolean bin) {
+            new Thread(new Runnable() { public void run() {
+                String[] r = httpPost(url, json, bin);
+                js("window.onNet&&onNet(" + JSONObject.quote(id) + "," + (r[0] != null) + "," + JSONObject.quote(r[0] == null ? "" : r[0]) + "," + JSONObject.quote(r[1]) + ")");
+            } }).start();
+        }
         @JavascriptInterface public String act(final String type, final String a, final String b) {
             try {
                 Intent i = null;
@@ -258,11 +382,16 @@ public class BuddyService extends Service {
                     else {
                         Intent q = new Intent(Intent.ACTION_MAIN); q.addCategory(Intent.CATEGORY_LAUNCHER);
                         ResolveInfo best = null;
-                        for (ResolveInfo r : getPackageManager().queryIntentActivities(q, 0)) { String lb = String.valueOf(r.loadLabel(getPackageManager())).toLowerCase(); if (lb.equals(w)) { best = r; break; } if (best == null && lb.contains(w)) best = r; }
+                        for (ResolveInfo r : getPackageManager().queryIntentActivities(q, 0)) {
+                            if (protectedPkg(r.activityInfo.packageName)) continue;
+                            String lb = String.valueOf(r.loadLabel(getPackageManager())).toLowerCase();
+                            if (lb.equals(w)) { best = r; break; }
+                            if (best == null && w.length() >= 3 && lb.contains(w)) best = r;
+                        }
                         if (best != null) pk = best.activityInfo.packageName;
                     }
+                    if (pk != null && protectedPkg(pk)) return "यह ऐप बंद नहीं कर सकता";
                     if (pk == null) return "कौन सा ऐप बंद करूँ, नाम बताइए";
-                    if (pk.equals(getPackageName())) return "यह मेरा अपना ऐप है";
                     final String kp = pk;
                     Intent hm = new Intent(Intent.ACTION_MAIN); hm.addCategory(Intent.CATEGORY_HOME); hm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     startActivity(hm);
@@ -303,6 +432,7 @@ public class BuddyService extends Service {
     @Override
     public void onDestroy() {
         running = false;
+        vadOn = false;
         mode = NONE;
         h.removeCallbacksAndMessages(null);
         removeOverlay();
