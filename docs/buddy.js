@@ -8,20 +8,26 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function mic(on){$('#mic').style.display=on?'block':'none'}
 function btns(on){$('#btns').style.display=on?'flex':'none'}
 function emoOf(t){if(/😊|😄|मुबारक|खुश|शुक्र|वाह|बहुत अच्छ|ماشاءاللہ|مبارک|خوش/.test(t))return'happy';if(/माफ़|माफ|सॉरी|दुख|افسوس|معذرت|sorry/i.test(t))return'sad';if(/\?|؟/.test(t))return'think';return'neutral'}
-function say(text,emo){return new Promise(async res=>{bubble(text);Avatar.emotion(emo||emoOf(text));ttsRes=res;
+const NETQ={};
+window.onNet=(id,ok,d,ct)=>{const f=NETQ[id];if(!f)return;delete NETQ[id];f({ok:ok,d:d,ct:ct})};
+function net(url,obj,bin,ms){return new Promise(res=>{const body=JSON.stringify(obj);
+ if(B&&B.net){const id=Math.random().toString(36).slice(2);NETQ[id]=res;B.net(id,url,body,!!bin);setTimeout(()=>{if(NETQ[id]){delete NETQ[id];res({ok:false})}},ms||80000)}
+ else fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body}).then(async x=>{if(!x.ok)return res({ok:false});if(bin){return res({ok:true,blob:await x.blob()})}res({ok:true,d:await x.text()})}).catch(()=>res({ok:false}))})}
+function b64blob(d,ct){const s=atob(d),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new Blob([u],{type:ct||'audio/mpeg'})}
+function say(text,emo){return new Promise(async res=>{bubble(text);Avatar.emotion(emo||emoOf(text));
  let done=false;const fin=()=>{if(done)return;done=true;Avatar.speaking(false);Avatar.emotion('neutral');ttsRes=null;res()};
  ttsRes=fin;
- if(text.length>40&&navigator.onLine){try{const lg=/[\u0600-\u06FF]/.test(text)?'ur':'hi';const x=await fetch(API.replace('/agent','/tts'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text.slice(0,500),lang:lg}),signal:AbortSignal.timeout(9000)});
-   if(x.ok){const bl=await x.blob();const url=URL.createObjectURL(bl);const au=new Audio(url);curAudio=au;
-    let an=null,buf=null;try{const AC=window.AudioContext||window.webkitAudioContext;const c=new AC();const src=c.createMediaElementSource(au);an=c.createAnalyser();an.fftSize=256;src.connect(an);an.connect(c.destination);buf=new Uint8Array(an.frequencyBinCount)}catch(e){}
-    au.onplay=()=>{Avatar.speaking(true);(function tick(){if(done||au.paused&&au.ended)return;if(an){an.getByteFrequencyData(buf);let s=0;for(let i=2;i<40;i++)s+=buf[i];Avatar.level(Math.min(1,s/(38*140)))}if(!au.ended&&!done)requestAnimationFrame(tick)})()};
-    au.onended=fin;au.onerror=()=>{if(!done)nativeSay(text,fin)};
-    await au.play();return}}catch(e){}}
+ try{const lg=/[\u0600-\u06FF]/.test(text)?'ur':'hi';const r=await net(API.replace('/agent','/tts'),{text:text.slice(0,500),lang:lg},true,7000);
+  if(r.ok){const bl=r.blob||b64blob(r.d,r.ct);const au=new Audio(URL.createObjectURL(bl));curAudio=au;
+   let an=null,buf=null;try{const AC=window.AudioContext||window.webkitAudioContext;const c=new AC();const src=c.createMediaElementSource(au);an=c.createAnalyser();an.fftSize=256;src.connect(an);an.connect(c.destination);buf=new Uint8Array(an.frequencyBinCount)}catch(e){}
+   au.onplay=()=>{Avatar.speaking(true);(function tick(){if(done)return;if(an){an.getByteFrequencyData(buf);let s=0;for(let i=2;i<40;i++)s+=buf[i];Avatar.level(Math.min(1,s/(38*140)))}if(!au.ended&&!done)requestAnimationFrame(tick)})()};
+   au.onended=fin;au.onerror=()=>{if(!done)nativeSay(text,fin)};
+   await au.play();return}}catch(e){}
  nativeSay(text,fin)})}
 function nativeSay(text,fin){Avatar.speaking(true);Avatar.level(null);if(B&&B.tts){window.onTtsDone=()=>{fin()};B.tts(text);setTimeout(fin,Math.min(30000,2500+text.length*120))}else setTimeout(fin,1200+text.length*70)}
 function listen(){if(!alive)return;mic(true);if(B&&B.listen)B.listen('hi-IN');else{mic(false)}}
 window.onVoice=async t=>{mic(false);fails=0;if(!alive)return;await handle(String(t||''))};
-window.onVoiceErr=async c=>{mic(false);if(!alive)return;fails++;if(fails>=2){await say('ठीक है, जब ज़रूरत हो बुला लीजिए।','happy');hide();return}bubble('सुन नहीं पाया… फिर बोलिए');listen()};
+window.onVoiceErr=async c=>{mic(false);if(!alive)return;if(c==='1'||c==='2'){await say('नेट में दिक्कत है।','sad');hide();return}fails++;if(fails>=2){await say('ठीक है, जब ज़रूरत हो बुला लीजिए।','happy');hide();return}bubble('सुन नहीं पाया… फिर बोलिए');listen()};
 function hide(){alive=false;mic(false);btns(false);bubble('');try{if(curAudio)curAudio.pause()}catch(e){}Avatar.speaking(false);if(B&&B.hide)B.hide()}
 function yesNo(t){const s=t.toLowerCase();if(/(^|\s)(haan|han|ha|yes|ok|okay|kar do|karo|theek hai|thik hai)(\s|$)|हाँ|हां|हा |कर दो|करो|ठीक है|जी|جی|ہاں|کر دو|کرو/.test(s))return true;if(/nahi|nahin|no|mat|नहीं|नही|मत|نہیں|نا |مت/.test(s))return false;return null}
 async function handle(t){busy=true;bubble(t,'आपने कहा');const s=t.toLowerCase();
@@ -35,7 +41,8 @@ async function handle(t){busy=true;bubble(t,'आपने कहा');const s=t.
   return}
  if(/^(बंद|band|bas|bye|alvida|अलविदा|بس|بند|خدا حافظ|शुक्रिया|धन्यवाद|shukriya|شکریہ)|बस करो|बस रहने दो/.test(s)){await say('अल्लाह हाफ़िज़!','happy');hide();return}
  Avatar.emotion('think');bubble('सोच रहा हूँ…',t);
- let r;try{const x=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'सिर्फ़ उतना ही जवाब दो जितना पूछा गया, एक-दो छोटे वाक्य, कोई अतिरिक्त बात नहीं। सवाल: '+t,history:hist.slice(-4)}),signal:AbortSignal.timeout(75000)});const j=await x.json();r=j.reply||'जवाब नहीं मिला'}catch(e){r='नेट या सर्वर में दिक्कत है, थोड़ी देर बाद फिर कोशिश कीजिए।'}
+ let r;for(let k=0;k<2&&!r;k++){const x=await net(API,{message:'सिर्फ़ उतना ही जवाब दो जितना पूछा गया, एक-दो छोटे वाक्य, कोई अतिरिक्त बात नहीं। सवाल: '+t,history:hist.slice(-4)},false,80000);if(x.ok){try{r=JSON.parse(x.d).reply||'जवाब नहीं मिला'}catch(e){}}}
+ if(!r)r='नेट या सर्वर में दिक्कत है, थोड़ी देर बाद फिर कोशिश कीजिए।';
  hist.push({r:'u',t});hist.push({r:'a',t:r});await say(r);hide()}
 $('#yes').onclick=()=>{if(pend){const p=pend;pend=null;btns(false);const r=B&&B.act?B.act(p.k,p.a||'',p.b||''):'यह यहाँ नहीं चलेगा';say(r==='ok'?'हो गया।':r,r==='ok'?'happy':'sad').then(hide)}};
 $('#no').onclick=()=>{pend=null;btns(false);say('ठीक है, रद्द कर दिया।').then(hide)};
