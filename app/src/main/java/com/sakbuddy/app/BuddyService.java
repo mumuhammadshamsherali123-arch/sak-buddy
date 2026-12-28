@@ -94,9 +94,13 @@ public class BuddyService extends Service {
         }
         Intent stop = new Intent(this, BuddyService.class).setAction("STOP");
         PendingIntent pi = PendingIntent.getService(this, 1, stop, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        Intent show = new Intent(this, BuddyService.class).setAction("SHOW");
+        PendingIntent pshow = PendingIntent.getService(this, 2, show, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, "buddy") : new Notification.Builder(this);
         b.setContentTitle("अदनान अनवर सुन रहा है").setContentText("'अदनान' बोलिए — मैं स्क्रीन पर आ जाऊँगा")
          .setSmallIcon(android.R.drawable.ic_btn_speak_now).setOngoing(true)
+         .setContentIntent(pshow)
+         .addAction(new Notification.Action.Builder(android.R.drawable.ic_btn_speak_now, "बुलाओ", pshow).build())
          .addAction(new Notification.Action.Builder(android.R.drawable.ic_menu_close_clear_cancel, "बंद करो", pi).build());
         return b.build();
     }
@@ -118,6 +122,7 @@ public class BuddyService extends Service {
 
     // ---------- speech recognition
     private void mute() {
+        if (true) return;
         try { if (!muted && !am.isMusicActive()) { am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, 0); muted = true; } } catch (Exception e) { }
     }
     private void unmute() {
@@ -209,7 +214,7 @@ public class BuddyService extends Service {
             mode = NONE;
             new Thread(new Runnable() { public void run() {
                 short[] buf = new short[320];
-                double floor = 300; int hot = 0;
+                double floor = 150; int hot = 0;
                 while (vadOn) {
                     int n = rec.read(buf, 0, buf.length);
                     if (n < 0) break;
@@ -217,8 +222,8 @@ public class BuddyService extends Service {
                     double s = 0;
                     for (int k = 0; k < n; k++) s += buf[k] * (double) buf[k];
                     double rms = Math.sqrt(s / n);
-                    if (rms < floor * 2.2) { floor = floor * 0.98 + rms * 0.02; if (floor < 120) floor = 120; hot = 0; }
-                    else if (rms > Math.max(1000, floor * 3)) { if (++hot >= 3) break; }
+                    if (rms < floor * 2.2) { floor = floor * 0.98 + rms * 0.02; if (floor < 80) floor = 80; hot = 0; }
+                    else if (rms > Math.max(320, floor * 2.5)) { if (++hot >= 2) break; }
                     else hot = 0;
                 }
                 try { rec.stop(); } catch (Exception e) { }
